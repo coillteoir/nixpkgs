@@ -1,22 +1,22 @@
 {
-  buildGoModule,
+  buildGo127Module,
   fetchFromGitHub,
   installShellFiles,
   lib,
 }:
 
-buildGoModule (finalAttrs: {
+buildGo127Module (finalAttrs: {
   pname = "lightning-loop";
-  version = "0.33.0-beta";
+  version = "0.36.1-beta";
 
   src = fetchFromGitHub {
     owner = "lightninglabs";
     repo = "loop";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-LfVC/s7VNc3LvypjdSFo0s2Ssmhk1Lzm9ojWGqaNCmI=";
+    hash = "sha256-3IuwgpHgq9uHca+/Zc97tELMKoBNGqxHXPAhqSdy+5k=";
   };
 
-  vendorHash = "sha256-pzcOKYw2kXfGUOBZmuUYuEfRUY8f1PSj30tvhttEwAk=";
+  vendorHash = "sha256-sS2DbSIRytwfJG8jfmYsWiySSPdlbUSkKT3AOdOVYp4=";
 
   subPackages = [
     "cmd/loop"

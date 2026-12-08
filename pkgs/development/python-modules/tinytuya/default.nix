@@ -10,14 +10,14 @@
 
 buildPythonPackage rec {
   pname = "tinytuya";
-  version = "1.17.6";
+  version = "1.21.2";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "jasonacox";
     repo = "tinytuya";
     tag = "v${version}";
-    hash = "sha256-iX16Hqlvp0YIlhSFLa3MYAKOr+Z2ubPBPwI1883m5p4=";
+    hash = "sha256-PXq+mcZZ5eTiemeJdJTNMD2gPEqMuznVD7rvib1ziXw=";
   };
 
   build-system = [ setuptools ];

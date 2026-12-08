@@ -5,7 +5,7 @@
   callPackage,
 
   pkg-config,
-  zig,
+  zig_0_15,
 
   fontconfig,
   freetype,
@@ -18,20 +18,20 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "attyx";
-  version = "0.3.6";
+  version = "0.4.17";
 
   src = fetchFromGitHub {
     owner = "semos-labs";
     repo = "attyx";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-FfHU+XZnMN3HqQFtNEZtYu3YMvBk32QcEP71plDtvjY=";
+    hash = "sha256-8jQGNSAydiT/1CFnCOxLfesjo/4nIpMhSU+PAUgs49I=";
   };
 
   deps = callPackage ./build.zig.zon.nix { };
 
   nativeBuildInputs = [
     pkg-config
-    zig
+    zig_0_15
   ];
 
   buildInputs = [

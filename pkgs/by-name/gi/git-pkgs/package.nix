@@ -7,16 +7,18 @@
 }:
 buildGoModule rec {
   pname = "git-pkgs";
-  version = "0.15.2";
+  version = "0.22.0";
+
+  __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "git-pkgs";
     repo = "git-pkgs";
     tag = "v${version}";
-    hash = "sha256-2vtzWzl9x6wd6XE0Z3a9Z/Ph9kschBwcTsNGC7JEFrA=";
+    hash = "sha256-SmHJzPYqIZzVrLp5HpwbtZ0lVPobY5q8xsUyojhzvVo=";
   };
 
-  vendorHash = "sha256-USEs7eL0gwrddZDiKUUejYEBEAzWxt62qBo9o5/7AKc=";
+  vendorHash = "sha256-9yfNU+RB+EoHyLwgf1MPYIPXb2hhQlQCd0bXm0ZDF9I=";
 
   subPackages = [ "." ];
 

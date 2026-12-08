@@ -15,14 +15,20 @@ let
       system.stateVersion = config.system.nixos.release;
 
       nixpkgs.pkgs = pkgs;
-
-      # use networkd to obtain systemd network setup
-      networking.useNetworkd = true;
     };
 
-  container = {
-    imports = [ common ];
+  profile-host-nspawn = {
+    # use networkd to obtain systemd network setup
+    networking.useNetworkd = true;
 
+    networking.firewall.extraCommands = ''
+      # open DHCP for nspawn interfaces
+      ${pkgs.iptables}/bin/iptables -A nixos-fw -i ve-+ -p udp -m udp --dport 67 -j nixos-fw-accept
+    '';
+  };
+
+  # improvement: move following profile to ../modules/profiles/nspawn-guest.nix
+  profile-guest-nspawn = {
     # We re-use the NixOS container option ...
     boot.isNspawnContainer = true;
     # ... and revert unwanted defaults
@@ -30,126 +36,18 @@ let
 
     # systemd-nspawn expects /sbin/init
     boot.loader.initScript.enable = true;
+
+    # use networkd to obtain systemd network setup
+    networking.useNetworkd = true;
   };
 
-  containerSystem = evalConfig container;
-
-  containerName = "container";
-  containerRoot = "/var/lib/machines/${containerName}";
-
-  containerTarball = pkgs.callPackage ../lib/make-system-tarball.nix {
-    storeContents = [
-      {
-        object = containerSystem;
-        symlink = "/nix/var/nix/profiles/system";
-      }
-    ];
-
-    contents = [
-      {
-        source = containerSystem + "/etc/os-release";
-        target = "/etc/os-release";
-      }
-      {
-        source = containerSystem + "/init";
-        target = "/sbin/init";
-      }
-    ];
-  };
-
-  vm = {
-    imports = [
-      common
-      ../modules/profiles/qemu-guest.nix
-    ];
-    # improvement: move following configuration to qemu-guest.nix
-    boot.initrd.availableKernelModules = [
-      "virtiofs"
-    ];
-
-    boot.initrd.systemd.enable = true;
-    # root is defined by systemd-vmspawn
-    boot.initrd.systemd.root = null;
-
-    boot.loader.grub.enable = false;
-
-    services.openssh.enable = true;
-  };
-  vmSystem = evalConfig vm;
-
-  vmShared = {
-    imports = [ vm ];
-
-    fileSystems."/nix/store" = {
-      device = "mnt0";
-      fsType = "virtiofs";
-      neededForBoot = true;
-    };
-  };
-  vmSharedSystem = evalConfig vmShared;
-in
-{
-  name = "systemd-machinectl";
-  meta.maintainers = with lib.maintainers; [ ck3d ];
-
-  nodes.machine =
-    {
-      config,
-      lib,
-      pkgs,
-      ...
-    }:
+  profile-host-vmspawn =
+    { config, pkgs, ... }:
     {
       # use networkd to obtain systemd network setup
       networking.useNetworkd = true;
 
-      # do not try to access cache.nixos.org
-      nix.settings.substituters = lib.mkForce [ ];
-
-      # auto-start container
-      systemd.targets.machines.wants = [ "systemd-nspawn@${containerName}.service" ];
-
-      virtualisation.additionalPaths = [
-        containerSystem
-        containerTarball
-        vmSystem
-        vmSharedSystem
-      ];
-
-      virtualisation.diskSize = 2048;
-
-      systemd.tmpfiles.rules = [
-        "d /var/lib/machines/shared-decl 0755 root root - -"
-      ];
-      systemd.nspawn.shared-decl = {
-        execConfig = {
-          Boot = false;
-          Parameters = "${containerSystem}/init";
-        };
-        filesConfig = {
-          BindReadOnly = "/nix/store";
-        };
-      };
-
-      systemd.nspawn.${containerName} = {
-        filesConfig = {
-          # workaround to fix kernel namespaces; needed for Nix sandbox
-          # https://github.com/systemd/systemd/issues/27994#issuecomment-1704005670
-          Bind = "/proc:/run/proc";
-        };
-      };
-
-      systemd.services."systemd-nspawn@${containerName}" = {
-        serviceConfig.Environment = [
-          # Disable tmpfs for /tmp
-          "SYSTEMD_NSPAWN_TMPFS_TMP=0"
-        ];
-        overrideStrategy = "asDropin";
-      };
-
       networking.firewall.extraCommands = ''
-        # open DHCP for nspawn interfaces
-        ${pkgs.iptables}/bin/iptables -A nixos-fw -i ve-+ -p udp -m udp --dport 67 -j nixos-fw-accept
         # open DHCP for vmspawn interfaces
         ${pkgs.iptables}/bin/iptables -A nixos-fw -i vt-+ -p udp -m udp --dport 67 -j nixos-fw-accept
       '';
@@ -172,6 +70,135 @@ in
               '';
         in
         [ vmspawn-wrapped ];
+    };
+
+  # improvement: move following profile to ../modules/profiles/vmspawn-guest.nix
+  profile-guest-vmspawn = {
+    imports = [ ../modules/profiles/qemu-guest.nix ];
+
+    # root is defined by systemd-vmspawn
+    boot.initrd.systemd.root = null;
+
+    boot.loader.grub.enable = false;
+
+    # use networkd to obtain systemd network setup
+    networking.useNetworkd = true;
+  };
+
+  container = {
+    imports = [
+      common
+      profile-guest-nspawn
+    ];
+  };
+
+  containerSystem = evalConfig container;
+
+  containerName = "container";
+  containerRoot = "/var/lib/machines/${containerName}";
+
+  containerTarball = pkgs.callPackage ../lib/make-system-tarball.nix {
+    storeContents = [
+      {
+        object = containerSystem;
+        symlink = "/nix/var/nix/profiles/system";
+      }
+    ];
+
+    extraCommands = "mkdir -p usr";
+
+    contents = [
+      {
+        source = containerSystem + "/etc/os-release";
+        target = "/etc/os-release";
+      }
+      {
+        source = containerSystem + "/init";
+        target = "/sbin/init";
+      }
+    ];
+  };
+
+  vm = {
+    imports = [
+      common
+      profile-guest-vmspawn
+    ];
+
+    services.openssh.enable = true;
+  };
+  vmSystem = evalConfig vm;
+
+  vmShared = {
+    imports = [ vm ];
+
+    fileSystems."/nix/store" = {
+      device = "mnt0";
+      fsType = "virtiofs";
+      neededForBoot = true;
+    };
+  };
+  vmSharedSystem = evalConfig vmShared;
+in
+{
+  name = "systemd-machinectl";
+  meta.maintainers = with lib.maintainers; [ ck3d ];
+
+  nodes.machine =
+    {
+      lib,
+      ...
+    }:
+    {
+      imports = [
+        profile-host-nspawn
+        profile-host-vmspawn
+      ];
+      nix.enable = true;
+      # do not try to access cache.nixos.org
+      nix.settings.substituters = lib.mkForce [ ];
+
+      # auto-start container
+      systemd.targets.machines.wants = [ "systemd-nspawn@${containerName}.service" ];
+
+      virtualisation.additionalPaths = [
+        containerSystem
+        containerTarball
+        vmSystem
+        vmSharedSystem
+      ];
+
+      virtualisation.diskSize = 3072;
+
+      systemd.tmpfiles.rules = [
+        "d /var/lib/machines/shared-decl 0755 root root - -"
+        "d /var/lib/machines/shared-decl/usr 0755 root root - -"
+      ];
+      systemd.nspawn.shared-decl = {
+        settings.Exec = {
+          Boot = false;
+          Parameters = "${containerSystem}/init";
+        };
+        settings.Files = {
+          BindReadOnly = "/nix/store";
+        };
+      };
+
+      systemd.nspawn.${containerName} = {
+        settings.Files = {
+          # workaround to fix kernel namespaces; needed for Nix sandbox
+          # https://github.com/systemd/systemd/issues/27994#issuecomment-1704005670
+          Bind = "/proc:/run/proc";
+        };
+      };
+
+      systemd.services."systemd-nspawn@${containerName}" = {
+        serviceConfig.Environment = [
+          # Disable tmpfs for /tmp
+          "SYSTEMD_NSPAWN_TMPFS_TMP=0"
+        ];
+        overrideStrategy = "asDropin";
+      };
     };
 
   testScript = ''
@@ -203,7 +230,7 @@ in
     machine.wait_until_succeeds("systemctl -M shared-decl is-active default.target");
     machine.succeed("machinectl stop shared-decl");
 
-    machine.succeed("mkdir -p ${containerRoot}");
+    machine.succeed("mkdir -p ${containerRoot}/usr");
 
     # start container with shared nix store by using same arguments as for systemd-nspawn@.service
     machine.succeed("systemd-run systemd-nspawn --machine=${containerName} --network-veth -U --bind-ro=/nix/store ${containerSystem}/init")

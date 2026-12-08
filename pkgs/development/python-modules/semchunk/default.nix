@@ -1,22 +1,21 @@
 {
   lib,
   buildPythonPackage,
-  fetchFromGitHub,
+  fetchPypi,
   hatchling,
-  mpire,
   tqdm,
 }:
 
 buildPythonPackage rec {
   pname = "semchunk";
-  version = "4.0.0";
+  version = "4.1.1";
   pyproject = true;
 
-  src = fetchFromGitHub {
-    owner = "isaacus-dev";
-    repo = "semchunk";
-    tag = "v${version}";
-    hash = "sha256-8bceOMMnQ4JsbX7zU5zAoyP8esTm83m/a3VwwnUzCAA=";
+  # Upstream has no git tag for 4.1.1:
+  # https://github.com/isaacus-dev/semchunk/issues/26
+  src = fetchPypi {
+    inherit pname version;
+    hash = "sha256-8n3IVxag6VCaP5nHi5YcxHazEg7+cR7pqalQ7RvQ+Lo=";
   };
 
   build-system = [
@@ -24,7 +23,6 @@ buildPythonPackage rec {
   ];
 
   dependencies = [
-    mpire
     tqdm
   ];
 
@@ -34,7 +32,7 @@ buildPythonPackage rec {
 
   meta = {
     description = "Fast, lightweight and easy-to-use Python library for splitting text into semantically meaningful chunks";
-    changelog = "https://github.com/isaacus-dev/semchunk/releases/tag/v${version}";
+    changelog = "https://github.com/isaacus-dev/semchunk/blob/main/CHANGELOG.md";
     homepage = "https://github.com/isaacus-dev/semchunk";
     license = lib.licenses.mit;
     maintainers = with lib.maintainers; [ booxter ];

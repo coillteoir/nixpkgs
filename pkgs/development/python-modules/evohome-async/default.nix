@@ -2,40 +2,45 @@
   lib,
   aiofiles,
   aiohttp,
-  aioresponses,
   aiozoneinfo,
   asyncclick,
   buildPythonPackage,
   debugpy,
   fetchFromGitHub,
   hatchling,
+  hatch-vcs,
   keyring,
+  probatio,
   pytest-asyncio,
   pytest-freezer,
   pytestCheckHook,
   pyyaml,
   syrupy,
-  voluptuous,
 }:
 
 buildPythonPackage (finalAttrs: {
   pname = "evohome-async";
-  version = "1.2.0";
+  version = "3.4.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "zxdavb";
     repo = "evohome-async";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-CbC5ms3YcNB6n5UmCHfHKTtyJau68m8QZ5UwRyiR9MM=";
+    hash = "sha256-H5tc9Qx4+SgBCOB+KxqPGqo6uNmAtBJ4zXv5htX1APY=";
   };
 
-  build-system = [ hatchling ];
+  pythonRelaxDeps = [ "aiohttp" ];
+
+  build-system = [
+    hatchling
+    hatch-vcs
+  ];
 
   dependencies = [
     aiohttp
     aiozoneinfo
-    voluptuous
+    probatio
   ];
 
   optional-dependencies = {
@@ -48,7 +53,6 @@ buildPythonPackage (finalAttrs: {
   };
 
   nativeCheckInputs = [
-    aioresponses
     pytest-asyncio
     pytest-freezer
     pytestCheckHook

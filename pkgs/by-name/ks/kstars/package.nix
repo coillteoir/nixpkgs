@@ -24,11 +24,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "kstars";
-  version = "3.8.2";
+  version = "3.8.6";
 
   src = fetchurl {
     url = "mirror://kde/stable/kstars/${finalAttrs.version}/kstars-${finalAttrs.version}.tar.xz";
-    hash = "sha256-rKP2YsBjccPu/NVTo6aHyUulinrkYNDGOQf2y59pztk=";
+    hash = "sha256-MUtdLYYHDaMXFxx9egK9VgXgOozO1U4gXoVSkugyxdY=";
   };
 
   nativeBuildInputs = with kdePackages; [

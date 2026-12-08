@@ -13,15 +13,15 @@
 }:
 
 buildPythonPackage (finalAttrs: {
-  pname = "nominatim";
-  version = "5.3.1";
+  pname = "nominatim-api";
+  version = "5.3.3";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "osm-search";
     repo = "Nominatim";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-3WU8n121JbFFZTntcKG6t0x2mC1AzI97q/fMe/UTGTs=";
+    hash = "sha256-FYMI/vRWhN5Dl8UfP5mmBLdVUDDd7uTuoJAvPHBLiw8=";
   };
 
   postPatch = ''

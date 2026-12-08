@@ -1,11 +1,13 @@
 {
   lib,
   aiohttp,
-  aioresponses,
+  aioice,
+  aiointercept,
+  aiortc,
   buildPythonPackage,
-  deepdiff,
   fetchFromGitHub,
   hatchling,
+  mcp,
   pycognito,
   pyjwt,
   pytest-aiohttp,
@@ -16,16 +18,18 @@
   uv-dynamic-versioning,
 }:
 
-buildPythonPackage rec {
+buildPythonPackage (finalAttrs: {
   pname = "pylitterbot";
-  version = "2025.3.0";
+  version = "2025.9.0";
   pyproject = true;
+
+  __darwinAllowLocalNetworking = true;
 
   src = fetchFromGitHub {
     owner = "natekspencer";
     repo = "pylitterbot";
-    tag = version;
-    hash = "sha256-EK2QiQMHhA69p7xnyeYE+kru0k7eL9EilkAUAN6LukU=";
+    tag = finalAttrs.version;
+    hash = "sha256-btlTthRH38BMv64BgbxkBMZjXbc06c0cOEfkzdjCSV8=";
   };
 
   build-system = [
@@ -35,27 +39,38 @@ buildPythonPackage rec {
 
   dependencies = [
     aiohttp
-    deepdiff
     pycognito
     pyjwt
   ];
 
+  optional-dependencies = {
+    camera = [
+      aioice
+      aiortc
+    ];
+    mcp = [
+      mcp
+    ]
+    ++ mcp.optional-dependencies.cli;
+  };
+
   nativeCheckInputs = [
-    aioresponses
+    aiointercept
     pytest-aiohttp
     pytest-cov-stub
     pytest-freezegun
     pytest-timeout
     pytestCheckHook
-  ];
+  ]
+  ++ lib.concatAttrValues finalAttrs.passthru.optional-dependencies;
 
   pythonImportsCheck = [ "pylitterbot" ];
 
   meta = {
     description = "Modulefor controlling a Litter-Robot";
     homepage = "https://github.com/natekspencer/pylitterbot";
-    changelog = "https://github.com/natekspencer/pylitterbot/releases/tag/${src.tag}";
+    changelog = "https://github.com/natekspencer/pylitterbot/releases/tag/${finalAttrs.src.tag}";
     license = lib.licenses.mit;
     maintainers = with lib.maintainers; [ fab ];
   };
-}
+})

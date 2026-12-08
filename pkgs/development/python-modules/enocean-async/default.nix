@@ -3,16 +3,16 @@
   fetchFromGitHub,
   fetchpatch,
   lib,
-  pyserial-asyncio-fast,
   pytest-asyncio,
   pytestCheckHook,
   pythonOlder,
+  serialx,
   setuptools,
 }:
 
 buildPythonPackage (finalAttrs: {
   pname = "enocean-async";
-  version = "0.4.2";
+  version = "0.20.1";
   pyproject = true;
 
   disabled = pythonOlder "3.14";
@@ -21,13 +21,13 @@ buildPythonPackage (finalAttrs: {
     owner = "henningkerstan";
     repo = "enocean-async";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-VBBZwNPBgJ9rXUaAVtRzgdebeDtfJCt7R1zOu3Eom80=";
+    hash = "sha256-kVV6JE9M2UNdwl07qADg1kcUUB/+UV0i/B74NNjbn04=";
   };
 
   build-system = [ setuptools ];
 
   dependencies = [
-    pyserial-asyncio-fast
+    serialx
   ];
 
   pythonImportsCheck = [ "enocean_async" ];
@@ -37,14 +37,10 @@ buildPythonPackage (finalAttrs: {
     pytestCheckHook
   ];
 
-  disabledTestPaths = [
-    # tests have broken imports, fixed in 0.12.4
-    "tests/test_eep.py"
-  ];
-
   meta = {
     changelog = "https://github.com/henningkerstan/enocean-async/blob/${finalAttrs.src.tag}/CHANGELOG.md";
     description = "Async implementation of the EnOcean Serial Protocol Version 3";
+    homepage = "https://github.com/henningkerstan/enocean-async";
     license = lib.licenses.asl20;
     maintainers = [ lib.maintainers.dotlambda ];
   };

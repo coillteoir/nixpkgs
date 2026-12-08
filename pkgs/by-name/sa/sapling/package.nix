@@ -7,8 +7,10 @@
   curl,
   gettext,
   libclang,
+  libgit2,
   pkg-config,
   openssl,
+  zstd,
   rustPlatform,
   rustc,
   fetchYarnDeps,
@@ -42,7 +44,7 @@ let
   });
 
   src = fetchFromGitHub {
-    owner = "facebook";
+    owner = "meta";
     repo = "sapling";
     tag = version;
     hash = "sha256-l2hsBvy8k5o0J4MhVAMVPJFKDUlIIE3PnzX9Xkoxk5M=";
@@ -151,7 +153,9 @@ python312Packages.buildPythonApplication {
   ++ lib.optionals stdenv.hostPlatform.isLinux [ gettext ];
 
   buildInputs = [
+    libgit2
     openssl
+    zstd
   ]
   ++ lib.optionals stdenv.hostPlatform.isDarwin [
     curl

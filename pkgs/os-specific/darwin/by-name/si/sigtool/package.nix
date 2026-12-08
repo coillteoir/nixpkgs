@@ -4,29 +4,37 @@
   fetchFromGitHub,
   pkg-config,
   openssl,
+  libplist,
+  nix-update-script,
 }:
 
 stdenv.mkDerivation rec {
   pname = "sigtool";
-  version = "0.1.3";
+  version = "0.2.3";
 
   src = fetchFromGitHub {
-    owner = "thefloweringash";
+    owner = "nix-community";
     repo = "sigtool";
     rev = "v${version}";
-    sha256 = "sha256-K3VSFaqcZEomF7kROJz+AwxdW1MmxxEFDaRnWnzcw54=";
+    sha256 = "sha256-bybUgdGArOPkhjIby58TGtwv1kOGgWi9MEL+Bb7SV8A=";
   };
 
   nativeBuildInputs = [ pkg-config ];
-  buildInputs = [ openssl ];
+  buildInputs = [
+    openssl
+    libplist
+  ];
 
   installFlags = [ "PREFIX=$(out)" ];
 
+  passthru.updateScript = nix-update-script { };
+
   meta = {
     description = "Tool for working with embedded signatures in Mach-O files";
-    homepage = "https://github.com/thefloweringash/sigtool";
+    homepage = "https://github.com/nix-community/sigtool";
     license = lib.licenses.mit;
     platforms = lib.platforms.unix;
     mainProgram = "sigtool";
+    maintainers = [ lib.maintainers.viraptor ];
   };
 }

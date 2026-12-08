@@ -1,21 +1,21 @@
 {
   lib,
   buildGoModule,
-  fetchFromGitHub,
+  fetchFromCodeberg,
 }:
 
 buildGoModule (finalAttrs: {
   pname = "hydroxide";
-  version = "0.2.31";
+  version = "0.2.33";
 
-  src = fetchFromGitHub {
+  src = fetchFromCodeberg {
     owner = "emersion";
     repo = "hydroxide";
     rev = "v${finalAttrs.version}";
-    sha256 = "sha256-92eyt+s+kEXRuIXPRmbIQG5Mth7wJFCruqTN3wL5DhI=";
+    sha256 = "sha256-HwnF2Q1380GldXAKMupfqC8y+rlW109cy9dQPJBFPGc=";
   };
 
-  vendorHash = "sha256-CjvvVFjYRlykZwEqHtuD9qc/MsHZsJtKy2G6e2N7K0M=";
+  vendorHash = "sha256-wLkdLcaXuE/LdoF6V2STB1Mv4nfmgIwXVH7bmOvUWNY=";
 
   doCheck = false;
 
@@ -23,7 +23,7 @@ buildGoModule (finalAttrs: {
 
   meta = {
     description = "Third-party, open-source ProtonMail bridge";
-    homepage = "https://github.com/emersion/hydroxide";
+    homepage = "https://codeberg.org/emersion/hydroxide";
     license = lib.licenses.mit;
     mainProgram = "hydroxide";
   };

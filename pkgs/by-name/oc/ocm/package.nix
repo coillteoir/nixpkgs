@@ -10,16 +10,16 @@
 
 buildGoModule (finalAttrs: {
   pname = "ocm";
-  version = "1.0.13";
+  version = "1.0.18";
 
   src = fetchFromGitHub {
     owner = "openshift-online";
     repo = "ocm-cli";
     rev = "v${finalAttrs.version}";
-    sha256 = "sha256-5dMq7fH3d9ThTAD3wo3IvkMoqwvnIjao3S4I1kaCdPQ=";
+    sha256 = "sha256-sa7QgxDtWP/wS1FAgXeh1YSOFTjRcFlgcaCp6P248yY=";
   };
 
-  vendorHash = "sha256-jk9w5ZOqotyVWtTanG0gUHZAGnxYT4vBk7IJLpgB8GE=";
+  vendorHash = "sha256-+1AlpNaH8z7rHJEbdVz+HrVi+FHZEsE+yncJiWxzufY=";
 
   # Strip the final binary.
   ldflags = [

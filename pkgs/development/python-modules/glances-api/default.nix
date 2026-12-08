@@ -11,14 +11,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "glances-api";
-  version = "0.9.1";
+  version = "0.11.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "home-assistant-ecosystem";
     repo = "python-glances-api";
     tag = finalAttrs.version;
-    hash = "sha256-Hi9MvqxrqYB9MbTtm8XWJ1U4KpO9aB2lAIdZbrvNEdY=";
+    hash = "sha256-iGZED6TOkFm1d/Au+iVajIB8Zxauxw3koGKuQMbMZno=";
   };
 
   build-system = [ poetry-core ];
