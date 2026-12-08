@@ -86,7 +86,10 @@ python3Packages.buildPythonApplication (finalAttrs: {
     description = "Cloudsmith Command Line Interface";
     mainProgram = "cloudsmith";
     changelog = "https://github.com/cloudsmith-io/cloudsmith-cli/blob/v${finalAttrs.version}/CHANGELOG.md";
-    maintainers = with lib.maintainers; [ usertam ];
+    maintainers = with lib.maintainers; [
+      usertam
+      coillteoir
+    ];
     license = lib.licenses.asl20;
     platforms = lib.platforms.unix;
   };
